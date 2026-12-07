@@ -1,7 +1,13 @@
 {
   "works": [],
   "links": [
-    { "title": "sonitype (app)", "href": "https://naokiise.com/sntyp/" },
-    { "title": "chaoscillator", "href": "https://naokiise.com/chaoscillator/" }
+    {
+      "title": "sonitype (app)",
+      "href": "https://naokiise.com/sntyp/"
+    },
+    {
+      "title": "chaoscillator (app)",
+      "href": "https://naokiise.com/chaoscillator/"
+    }
   ]
 }
