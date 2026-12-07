@@ -1113,20 +1113,11 @@ html:has(.works--scatter) {
 }
 .navbar--menu .navbar__actions {
   flex: 1;
-  /* Fixed slots (left / middle / right) so changing labels never shifts the row. */
-  display: grid;
-  grid-template-columns: 1fr auto 2fr auto 60px;
-  align-items: center;
+  justify-content: space-between;
 }
 .navbar--menu .navbar__text-toggle {
   padding-left: 0;
   padding-right: 0;
-  justify-self: start;
-}
-.navbar--menu #theme-toggle {
-  width: 100%;
-  justify-self: end;
-  text-align: right;
 }
 
 /* picture off: drop the picture column, texts use the full width and the lines follow */
