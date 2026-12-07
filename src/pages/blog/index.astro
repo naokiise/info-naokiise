@@ -1,0 +1,227 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Navbar from "../../components/Navbar.astro";
+import Header2D from "../../components/Header2D.astro";
+import { getCollection, render } from "astro:content";
+import { compositeFontHtml } from "../../lib/typography";
+import { getPostSlugs } from "../../lib/slug";
+import { BLOG_ENABLED } from "../../lib/features";
+
+const base = import.meta.env.BASE_URL;
+
+// Hidden for now: redirect /blog/ to the top page without linking any posts.
+if (!BLOG_ENABLED) {
+  return new Response(
+    `<!doctype html><html lang="ja"><head><meta charset="utf-8">` +
+      `<meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=${base}">` +
+      `<link rel="canonical" href="${base}"><title>naokiise.com</title></head>` +
+      `<body><a href="${base}">naokiise.com</a></body></html>`,
+    { status: 200, headers: { "content-type": "text/html; charset=utf-8" } },
+  );
+}
+
+// Content is rendered here too, so a row can expand in place (see <details> below).
+const posts = (await getCollection("blog")).filter((post) => !post.data.draft);
+const slugs = getPostSlugs(posts.map((post) => post.id));
+const entries = await Promise.all(
+  posts
+    .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+    .map(async (post) => ({
+      post,
+      slug: slugs.get(post.id) ?? post.id,
+      Content: (await render(post)).Content,
+    })),
+);
+
+const iso = (date: Date) => date.toISOString().slice(0, 10);
+---
+
+<Layout title="blog — Naoki Ise">
+  <Navbar back toggles={false} />
+  <Header2D />
+  <main class="content">
+    <div class="blog-index">
+      <h1 class="blog-index__heading font-inter">blog</h1>
+
+      {entries.length === 0 ? (
+        <p class="blog-index__empty">まだ記事がありません。</p>
+      ) : (
+        <ul class="blog-list">
+          {entries.map(({ post, slug, Content }) => (
+            <li class="blog-item">
+              <details class="blog-entry" open>
+                <summary class="blog-item__link">
+                  <time class="blog-item__date" datetime={iso(post.data.date)}>
+                    {iso(post.data.date)}
+                  </time>
+                  <span class="blog-item__body">
+                    <span class="blog-item__title" set:html={compositeFontHtml(post.data.title)} />
+                    {post.data.description && (
+                      <span
+                        class="blog-item__desc"
+                        set:html={compositeFontHtml(post.data.description)}
+                      />
+                    )}
+                  </span>
+                  <span class="blog-item__marker" aria-hidden="true" />
+                </summary>
+                <div class="blog-item__content">
+                  <div class="prose">
+                    <Content />
+                  </div>
+                  <p class="blog-item__permalink">
+                    <a href={`${base}blog/${slug}/`}>記事ページ →</a>
+                  </p>
+                </div>
+              </details>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  </main>
+</Layout>
+
+<style>
+  .blog-index {
+    padding-top: 24px;
+  }
+
+  .blog-index__heading {
+    font-size: 12px;
+    font-weight: 400;
+    opacity: 0.5;
+    margin: 0 0 16px;
+  }
+
+  .blog-index__empty {
+    font-size: 12px;
+    opacity: 0.6;
+    margin: 0;
+  }
+
+  .blog-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .blog-item {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .blog-entry > summary {
+    list-style: none;
+  }
+
+  .blog-entry > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .blog-item__link {
+    display: grid;
+    grid-template-columns: 96px 1fr auto;
+    gap: 16px;
+    align-items: baseline;
+    padding: 10px 2px 12px;
+    color: var(--text);
+    pointer-events: auto;
+    cursor: pointer;
+  }
+
+  .blog-item__marker::before {
+    content: "＋";
+    font-size: 12px;
+    opacity: 0.4;
+  }
+
+  .blog-entry[open] .blog-item__marker::before {
+    content: "−";
+  }
+
+  .blog-item__link:hover .blog-item__title {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .blog-item__date {
+    font-family: var(--font-year);
+    font-variant-numeric: tabular-nums lining-nums;
+    font-size: 12px;
+    opacity: 0.5;
+    white-space: nowrap;
+  }
+
+  .blog-item__body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  /* Same scale as the works list: title 16px / meta 12px (desktop) */
+  .blog-item__title {
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  .blog-item__desc {
+    font-size: 12px;
+    line-height: 1.4;
+    opacity: 0.6;
+  }
+
+  .blog-item__content {
+    padding: 8px 2px 20px 112px;
+  }
+
+  .blog-entry[open] .blog-item__link {
+    padding-bottom: 4px;
+  }
+
+  .blog-item__permalink {
+    margin: 16px 0 0;
+    font-size: 12px;
+    opacity: 0.6;
+  }
+
+  .blog-item__permalink a {
+    color: var(--text);
+    pointer-events: auto;
+    cursor: pointer;
+  }
+
+  @media (max-width: 768px) {
+    .blog-item__link {
+      grid-template-columns: 1fr auto;
+      grid-template-areas:
+        "date marker"
+        "body marker";
+      gap: 2px 8px;
+      padding: 10px 2px 12px;
+    }
+
+    .blog-item__date {
+      grid-area: date;
+    }
+
+    .blog-item__body {
+      grid-area: body;
+    }
+
+    .blog-item__marker {
+      grid-area: marker;
+      align-self: center;
+    }
+
+    .blog-item__date,
+    .blog-item__title,
+    .blog-item__desc {
+      font-size: 11px;
+    }
+
+    .blog-item__content {
+      padding-left: 0;
+    }
+  }
+</style>

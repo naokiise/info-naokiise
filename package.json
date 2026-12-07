@@ -12,7 +12,8 @@
     "preview": "astro preview",
     "astro": "astro",
     "notion": "node scripts/notion-sync.mjs",
-    "prebuild": "node scripts/notion-sync.mjs"
+    "blog": "node scripts/notion-blog-sync.mjs",
+    "prebuild": "node scripts/notion-sync.mjs && node scripts/notion-blog-sync.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^6.0.3",

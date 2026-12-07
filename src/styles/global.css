@@ -1188,3 +1188,132 @@ html:has(.works--scatter) {
     padding: 0 5px;
   }
 }
+
+/* Markdown body (blog post pages and the blog list) */
+.prose {
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+/* Text is capped for reading; embeds may use the full content width */
+.prose p,
+.prose h2,
+.prose h3,
+.prose ul,
+.prose ol,
+.prose blockquote,
+.prose pre,
+.prose hr {
+  max-width: 640px;
+}
+
+.prose p {
+  margin: 0 0 12px;
+}
+
+.prose h2 {
+  font-size: 16px;
+  font-weight: 500;
+  margin: 24px 0 8px;
+}
+
+.prose h3 {
+  font-size: 16px;
+  font-weight: 500;
+  margin: 20px 0 6px;
+}
+
+.prose ul,
+.prose ol {
+  margin: 0 0 12px;
+  padding-left: 1.2em;
+}
+
+.prose li {
+  margin: 2px 0;
+}
+
+.prose a {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.prose img {
+  display: block;
+  max-width: min(100%, 640px);
+  height: auto;
+  margin: 16px 0;
+}
+
+/* Notion embeds (YouTube / Vimeo / Figma / Spotify / …) and uploaded videos */
+.prose .embed {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  margin: 16px 0;
+}
+
+.prose .embed iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.prose .embed--audio {
+  aspect-ratio: auto;
+  height: 152px;
+}
+
+/* Full web pages that allow being framed (see SITE_EMBEDS in the sync script) */
+.prose .embed--site {
+  width: 100%;
+  aspect-ratio: auto;
+  height: min(560px, 70vh);
+  border: 1px solid var(--border);
+}
+
+.prose .post__video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 16px 0;
+}
+
+.prose blockquote {
+  margin: 0 0 12px;
+  padding-left: 12px;
+  border-left: 1px solid var(--border);
+  opacity: 0.8;
+}
+
+.prose code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.9em;
+}
+
+.prose pre {
+  padding: 12px;
+  margin: 0 0 12px;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+}
+
+.prose pre code {
+  font-size: 0.9em;
+}
+
+.prose hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 24px 0;
+}
+
+@media (max-width: 768px) {
+  .prose .embed--site {
+    height: min(420px, 60vh);
+  }
+}

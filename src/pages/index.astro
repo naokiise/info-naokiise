@@ -5,8 +5,10 @@ import Header2D from "../components/Header2D.astro";
 import { frontmatter } from "../data/works.md";
 import type { WorkRow } from "../lib/types";
 import { compositeFontHtml } from "../lib/typography";
-import { getWorkId } from "../lib/slug";
+import { getWorkId, getPostSlugs } from "../lib/slug";
+import { BLOG_ENABLED } from "../lib/features";
 import profile from "../data/profile.json";
+import { getCollection } from "astro:content";
 
 // Sort works chronologically by year and filter out educational background
 const works = frontmatter.works as (WorkRow & { section: string })[];
@@ -31,6 +33,16 @@ function getHostname(url: string): string {
 
 // Get IDs of all works for client-side filtering
 const allWorkIds = sortedWorks.map(getWorkId);
+
+// Latest blog posts (same ordering and URL slugs as /blog/)
+const base = import.meta.env.BASE_URL;
+const allPosts = BLOG_ENABLED ? await getCollection("blog", ({ data }) => !data.draft) : [];
+const postSlugs = getPostSlugs(allPosts.map((post) => post.id));
+const latestPosts = allPosts
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+
+const postDate = (date: Date) => date.toISOString().slice(0, 10);
 
 ---
 
@@ -88,6 +100,33 @@ const allWorkIds = sortedWorks.map(getWorkId);
       </div>
     </div>
 
+    {BLOG_ENABLED && latestPosts.length > 0 && (
+      <section class="profile journal" aria-label="Blog">
+        <div class="profile__row journal__head">
+          <p class="profile__label">Journal</p>
+          <p class="profile__value journal__all">
+            <a href={`${base}blog/`}>all posts</a>
+          </p>
+        </div>
+        <ul class="journal__list">
+          {latestPosts.map((post) => (
+            <li class="profile__row">
+              <p class="profile__label journal__date">
+                <time datetime={postDate(post.data.date)}>{postDate(post.data.date)}</time>
+              </p>
+              <p class="profile__value">
+                <a
+                  class="journal__title"
+                  href={`${base}blog/${postSlugs.get(post.id) ?? post.id}/`}
+                  set:html={compositeFontHtml(post.data.title)}
+                />
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
     <section class="profile" aria-label="Profile">
       {(profile as { label: string; html: string }[]).map((row) => (
         <div class="profile__row">
@@ -98,3 +137,39 @@ const allWorkIds = sortedWorks.map(getWorkId);
     </section>
   </main>
 </Layout>
+
+<style>
+  /* Latest posts: same two-column rhythm as the Profile rows below */
+  .journal {
+    margin-top: 48px;
+  }
+
+  .journal__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .journal__date {
+    font-variant-numeric: tabular-nums lining-nums;
+    opacity: 0.6;
+  }
+
+  .journal__title,
+  .journal__all a {
+    color: var(--text);
+    text-decoration: none;
+    pointer-events: auto;
+    cursor: pointer;
+  }
+
+  .journal__all a {
+    opacity: 0.6;
+  }
+
+  .journal__title:hover,
+  .journal__all a:hover {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+</style>

@@ -1,0 +1,85 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Navbar from "../../components/Navbar.astro";
+import Header2D from "../../components/Header2D.astro";
+import { getCollection, render } from "astro:content";
+import { getPostSlugs } from "../../lib/slug";
+import { BLOG_ENABLED } from "../../lib/features";
+
+export async function getStaticPaths() {
+  if (!BLOG_ENABLED) return [];
+  const posts = await getCollection("blog", ({ data }) => !data.draft);
+  const slugs = getPostSlugs(posts.map((post) => post.id));
+  return posts.map((post) => ({
+    params: { slug: slugs.get(post.id) },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const base = import.meta.env.BASE_URL;
+const iso = (date: Date) => date.toISOString().slice(0, 10);
+---
+
+<Layout title={`${post.data.title} — Naoki Ise`} description={post.data.description}>
+  <Navbar back backHref={`${base}blog/`} />
+  <Header2D />
+  <main class="content">
+    <article class="post">
+      <header class="post__head">
+        <time class="post__date font-inter" datetime={iso(post.data.date)}>{iso(post.data.date)}</time>
+        <h1 class="post__title">{post.data.title}</h1>
+        {post.data.description && <p class="post__desc">{post.data.description}</p>}
+        {post.data.tags.length > 0 && (
+          <p class="post__tags font-inter">{post.data.tags.map((tag) => `#${tag}`).join(" ")}</p>
+        )}
+      </header>
+      <div class="prose">
+        <Content />
+      </div>
+    </article>
+  </main>
+</Layout>
+
+<style>
+  .post {
+    max-width: var(--content-max);
+    margin: 0 auto;
+    padding-top: 24px;
+  }
+
+  .post__head {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 32px;
+  }
+
+  /* Everything on the article page is the title size (16px) */
+  .post__date {
+    font-size: 16px;
+    opacity: 0.5;
+  }
+
+  .post__title {
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.4;
+    margin: 0;
+  }
+
+  .post__desc {
+    font-size: 16px;
+    line-height: 1.6;
+    opacity: 0.7;
+    margin: 0;
+  }
+
+  .post__tags {
+    font-size: 16px;
+    opacity: 0.5;
+    margin: 0;
+  }
+
+</style>

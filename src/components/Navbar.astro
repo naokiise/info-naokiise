@@ -3,23 +3,29 @@ import ThemeToggle from "./ThemeToggle.astro";
 
 interface Props {
   back?: boolean;
+  /** Where the back link points; defaults to the site root. */
+  backHref?: string;
+  /** Project controls ("picture" / "text"); turn off on pages without project nodes (e.g. blog). */
+  toggles?: boolean;
 }
-const { back = false } = Astro.props;
+const { back = false, backHref = import.meta.env.BASE_URL, toggles = true } = Astro.props;
 ---
 
-<header class:list={["navbar", { "navbar--menu": !back }]}>
+<header class:list={["navbar", { "navbar--menu": !back && toggles }]}>
   <div class="navbar__inner">
-    <div>{back && <a class="navbar__back" href={import.meta.env.BASE_URL}>← back</a>}</div>
+    <div>{back && <a class="navbar__back" href={backHref}>← back</a>}</div>
     <div></div>
-    {!back && (
     <div class="navbar__actions">
-      <button id="gray-toggle" class="navbar__text-toggle" type="button" aria-pressed="true">picture: random</button>
-      <span class="navbar__sep" aria-hidden="true">|</span>
-      <button id="text-toggle" class="navbar__text-toggle" type="button" aria-pressed="true">text: on</button>
-      <span class="navbar__sep" aria-hidden="true">|</span>
+      {!back && toggles && (
+        <>
+          <button id="gray-toggle" class="navbar__text-toggle" type="button" aria-pressed="true">picture: random</button>
+          <span class="navbar__sep" aria-hidden="true">|</span>
+          <button id="text-toggle" class="navbar__text-toggle" type="button" aria-pressed="true">text: on</button>
+          <span class="navbar__sep" aria-hidden="true">|</span>
+        </>
+      )}
       <ThemeToggle />
     </div>
-    )}
   </div>
 </header>
 

@@ -9,6 +9,9 @@ import { createHash } from "node:crypto";
 const root = resolve(import.meta.dirname, "..");
 loadEnv(join(root, ".env"));
 
+// Manual URL slugs for works (keyed by the old, Japanese id). Same file as src/lib/slug.ts.
+const WORK_SLUGS = JSON.parse(readFileSync(join(root, "src/data/work-slugs.json"), "utf8"));
+
 // Notion data sources (= databases) on the "ise, naoki web site: list" page.
 // The Notion page whose top 2-column rows (name / Contact / Biography) become the profile.
 const PROFILE_PAGE = "23579420-52c3-80db-8168-d5b246d987d3";
@@ -180,10 +183,29 @@ function linkOrYoutube(url) {
   const m = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{11})/);
   return m ? { youtube: m[1] } : { link: url };
 }
-// Same id as src/lib/slug.ts getWorkId()
-function workId(w) {
-  const t = w.title.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "");
+// Same id as src/lib/slug.ts getWorkId(): manual override, else English/ASCII only.
+function asciiSlug(name) {
+  return name
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[^\x00-\x7F]+/g, "-")
+    .replace(/[^\w]+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+function legacyId(w) {
+  const t = w.title
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, "-")
+    .replace(/^-+|-+$/g, "");
   return `${w.year}-${t}`;
+}
+function workId(w) {
+  const legacy = legacyId(w);
+  if (WORK_SLUGS[legacy]) return WORK_SLUGS[legacy];
+  const t = asciiSlug(w.title);
+  return t ? `${w.year}-${t}` : w.year;
 }
 // Notion page body → simple blocks for the individual page. Images are saved under public/images/works/.
 async function pageBody(pageId) {
