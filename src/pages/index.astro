@@ -5,8 +5,10 @@ import Header2D from "../components/Header2D.astro";
 import { frontmatter } from "../data/works.md";
 import type { WorkRow } from "../lib/types";
 import { compositeFontHtml } from "../lib/typography";
-import { getWorkId, getPostSlugs } from "../lib/slug";
+import { getWorkId, getPostSlugs, asciiSlug } from "../lib/slug";
 import { BLOG_ENABLED } from "../lib/features";
+import WorkCard from "../components/WorkCard.astro";
+import playground from "../data/playground.json";
 import profile from "../data/profile.json";
 import { getCollection } from "astro:content";
 
@@ -21,6 +23,17 @@ const sortedWorks = [...filteredWorks].sort((a, b) => {
 
 // Two independent columns (left/right alternate, newest first); each column stacks without row alignment
 const columns = [sortedWorks.filter((_, i) => i % 2 === 0), sortedWorks.filter((_, i) => i % 2 === 1)];
+
+// Categories: the works' sections + "Playground" (sonitype and the external demos).
+const playgroundWorkIds = new Set(playground.works);
+const SECTION_ORDER = ["Interface Design", "Graphic Design", "Experiments"];
+const sections = [...new Set(sortedWorks.map((work) => work.section).filter(Boolean))] as string[];
+const categories = [...SECTION_ORDER.filter((section) => sections.includes(section)), "Playground"];
+const workCategories = (work: WorkRow & { section?: string }): string[] => {
+  const list = [asciiSlug(work.section ?? "")];
+  if (playgroundWorkIds.has(getWorkId(work))) list.push("playground");
+  return list;
+};
 
 // Helper function to get hostname from URL
 function getHostname(url: string): string {
@@ -50,55 +63,47 @@ const postDate = (date: Date) => date.toISOString().slice(0, 10);
   <Navbar />
   <Header2D />
   <main class="content">
+    <nav class="works-filter" aria-label="Categories">
+      <button type="button" class="works-filter__btn is-active" data-filter="all" aria-pressed="true">all</button>
+      {categories.map((name) => (
+        <button type="button" class="works-filter__btn" data-filter={asciiSlug(name)} aria-pressed="false">{name}</button>
+      ))}
+    </nav>
+
     <div class="works-chronological" data-work-ids={allWorkIds.join(',')}>
       <div class="works-flow">
         {columns.map((column) => (
           <ul class="work-list works-flow__col">
             {column.map((work) => (
-              <li class={`work-item${work.image ? "" : " work-item--noimage"}`} data-work-id={getWorkId(work)}>
-                <div class="work-item__body">
-                  <a class="work-item__title-link" href={`${import.meta.env.BASE_URL}work/${getWorkId(work)}/`}>
-                    <p class="work-item__title" set:html={compositeFontHtml(work.title)} />
-                  </a>
-                  {work.text && (
-                    <p class="work-item__meta" set:html={compositeFontHtml(work.text)} />
-                  )}
-                  {work.venue && (
-                    <p class="work-item__meta" set:html={compositeFontHtml(work.venue)} />
-                  )}
-                  {work.publisher && (
-                    <p class="work-item__meta" set:html={compositeFontHtml(work.publisher)} />
-                  )}
-                  {work.link && (
-                    <p class="work-item__meta">
-                      <a href={work.link} target="_blank" rel="noopener noreferrer" class="work-item__link">
-                        {getHostname(work.link)}
-                      </a>
-                    </p>
-                  )}
-                  {work.youtube && (
-                    <p class="work-item__meta">
-                      <a href={`https://youtube.com/watch?v=${work.youtube}`} target="_blank" rel="noopener noreferrer" class="work-item__link">
-                        YouTube
-                      </a>
-                    </p>
-                  )}
-                </div>
-                {work.image ? (
-                  <div class="work-item__image-container">
-                    {work.image.endsWith(".mp4") ? (
-                      <video src={import.meta.env.BASE_URL + work.image.replace(/^\//, "")} class="work-item__image" autoplay muted loop playsinline aria-label={work.title}></video>
-                    ) : (
-                      <img src={import.meta.env.BASE_URL + work.image.replace(/^\//, "")} alt={work.title} class="work-item__image" />
-                    )}
-                  </div>
-                ) : null}
-              </li>
+              <WorkCard
+                work={work}
+                href={`${import.meta.env.BASE_URL}work/${getWorkId(work)}/`}
+                categories={workCategories(work)}
+              />
             ))}
           </ul>
         ))}
       </div>
     </div>
+
+    <div class="works-filtered" hidden>
+      <ul class="work-list works-filtered__list"></ul>
+    </div>
+
+    <ul class="playground-links" id="playground-links" hidden>
+      {playground.links.map((link) => (
+        <li class="work-item work-item--playground" data-categories="playground">
+          <div class="work-item__body">
+            <a class="work-item__title-link" href={link.href} target="_blank" rel="noopener noreferrer">
+              <p class="work-item__title">
+                {link.title} <span class="work-item__arrow" aria-hidden="true">↗</span>
+              </p>
+            </a>
+            <p class="work-item__meta">{new URL(link.href).hostname}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
 
     {BLOG_ENABLED && latestPosts.length > 0 && (
       <section class="profile journal" aria-label="Blog">
@@ -138,6 +143,64 @@ const postDate = (date: Date) => date.toISOString().slice(0, 10);
   </main>
 </Layout>
 
+<script>
+  const filterBar = document.querySelector<HTMLElement>(".works-filter");
+  const allView = document.querySelector<HTMLElement>(".works-chronological");
+  const filteredView = document.querySelector<HTMLElement>(".works-filtered");
+  const filteredList = document.querySelector<HTMLUListElement>(".works-filtered__list");
+  const playgroundHome = document.querySelector<HTMLUListElement>("#playground-links");
+
+  if (filterBar && allView && filteredView && filteredList) {
+    const columns = [...document.querySelectorAll<HTMLUListElement>(".works-flow__col")];
+    const homeColumns = columns.map((col) => [...col.children] as HTMLElement[]);
+    const homePlayground = playgroundHome ? ([...playgroundHome.children] as HTMLElement[]) : [];
+    const works = [...allView.querySelectorAll<HTMLElement>(".work-item")];
+    const buttons = [...filterBar.querySelectorAll<HTMLButtonElement>("button[data-filter]")];
+
+    // Put every card back to its original column before applying another filter.
+    const restore = () => {
+      columns.forEach((col, i) => col.replaceChildren(...homeColumns[i]));
+      if (playgroundHome) playgroundHome.replaceChildren(...homePlayground);
+    };
+
+    const apply = (category: string, updateHash = true) => {
+      restore();
+      buttons.forEach((btn) => {
+        const active = btn.dataset.filter === category;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", String(active));
+      });
+
+      if (category === "all") {
+        allView.hidden = false;
+        filteredView.hidden = true;
+        filteredList.replaceChildren();
+      } else {
+        allView.hidden = true;
+        filteredView.hidden = false;
+        filteredList.replaceChildren();
+        for (const item of works) {
+          if ((item.dataset.categories ?? "").split(" ").includes(category)) filteredList.appendChild(item);
+        }
+        if (category === "playground") {
+          for (const item of homePlayground) filteredList.appendChild(item);
+        }
+      }
+
+      if (updateHash) {
+        history.replaceState(null, "", category === "all" ? location.pathname + location.search : `#${category}`);
+      }
+    };
+
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => apply(btn.dataset.filter ?? "all"));
+    });
+
+    const initial = decodeURIComponent(location.hash.replace(/^#/, ""));
+    if (initial && buttons.some((btn) => btn.dataset.filter === initial)) apply(initial, false);
+  }
+</script>
+
 <style>
   /* Latest posts: same two-column rhythm as the Profile rows below */
   .journal {
@@ -171,5 +234,58 @@ const postDate = (date: Date) => date.toISOString().slice(0, 10);
   .journal__all a:hover {
     text-decoration: underline;
     text-underline-offset: 2px;
+  }
+
+  /* Category filter (top page) */
+  .works-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    margin: 16px 0 10px;
+    font-family: var(--font-latin);
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  .works-filter__btn {
+    appearance: none;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    opacity: 0.45;
+    cursor: pointer;
+    pointer-events: auto;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .works-filter__btn:hover {
+    opacity: 0.8;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .works-filter__btn.is-active {
+    opacity: 1;
+  }
+
+  .works-filtered__list {
+    margin: 0;
+  }
+
+  .playground-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .work-item--playground {
+    grid-template-columns: 1fr;
+  }
+
+  .work-item__arrow {
+    display: inline-block;
+    opacity: 0.6;
   }
 </style>

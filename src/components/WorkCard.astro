@@ -1,0 +1,77 @@
+---
+import { compositeFontHtml } from "../lib/typography";
+import { getWorkId } from "../lib/slug";
+import type { WorkRow } from "../lib/types";
+
+interface Props {
+  work: WorkRow & { section?: string };
+  href: string;
+  categories: string[];
+}
+
+const { work, href, categories } = Astro.props;
+const workId = getWorkId(work);
+
+function getHostname(url: string): string {
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return url;
+  }
+}
+---
+
+<li
+  class={`work-item${work.image ? "" : " work-item--noimage"}`}
+  data-work-id={workId}
+  data-categories={categories.join(" ")}
+>
+  <div class="work-item__body">
+    <a class="work-item__title-link" href={href}>
+      <p class="work-item__title" set:html={compositeFontHtml(work.title)} />
+    </a>
+    {work.text && <p class="work-item__meta" set:html={compositeFontHtml(work.text)} />}
+    {work.venue && <p class="work-item__meta" set:html={compositeFontHtml(work.venue)} />}
+    {work.publisher && <p class="work-item__meta" set:html={compositeFontHtml(work.publisher)} />}
+    {work.link && (
+      <p class="work-item__meta">
+        <a href={work.link} target="_blank" rel="noopener noreferrer" class="work-item__link">
+          {getHostname(work.link)}
+        </a>
+      </p>
+    )}
+    {work.youtube && (
+      <p class="work-item__meta">
+        <a
+          href={`https://youtube.com/watch?v=${work.youtube}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="work-item__link"
+        >
+          YouTube
+        </a>
+      </p>
+    )}
+  </div>
+  {work.image ? (
+    <div class="work-item__image-container">
+      {work.image.endsWith(".mp4") ? (
+        <video
+          src={import.meta.env.BASE_URL + work.image.replace(/^\//, "")}
+          class="work-item__image"
+          autoplay
+          muted
+          loop
+          playsinline
+          aria-label={work.title}
+        ></video>
+      ) : (
+        <img
+          src={import.meta.env.BASE_URL + work.image.replace(/^\//, "")}
+          alt={work.title}
+          class="work-item__image"
+        />
+      )}
+    </div>
+  ) : null}
+</li>

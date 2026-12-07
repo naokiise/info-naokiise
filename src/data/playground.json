@@ -1,0 +1,9 @@
+{
+  "works": ["2026-sonitype"],
+  "links": [
+    { "title": "sonitype (app)", "href": "https://naokiise.com/sntyp/" },
+    { "title": "chaoscillator", "href": "https://naokiise.com/chaoscillator/" },
+    { "title": "attractor-ensembles", "href": "https://naokiise.com/attractor-ensembles/" },
+    { "title": "Particles (1000)", "href": "https://naokiise.com/interactiveParticlesTuad/" }
+  ]
+}
