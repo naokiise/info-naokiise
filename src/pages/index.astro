@@ -90,7 +90,10 @@ const postDate = (date: Date) => date.toISOString().slice(0, 10);
     </div>
 
     <div class="works-filtered" hidden>
-      <ul class="work-list works-filtered__list"></ul>
+      <div class="works-flow">
+        <ul class="work-list works-flow__col" data-filtered-col></ul>
+        <ul class="work-list works-flow__col" data-filtered-col></ul>
+      </div>
     </div>
 
     <ul class="playground-links" id="playground-links" hidden>
@@ -150,11 +153,11 @@ const postDate = (date: Date) => date.toISOString().slice(0, 10);
   const filterBar = document.querySelector<HTMLElement>(".works-filter");
   const allView = document.querySelector<HTMLElement>(".works-chronological");
   const filteredView = document.querySelector<HTMLElement>(".works-filtered");
-  const filteredList = document.querySelector<HTMLUListElement>(".works-filtered__list");
+  const filteredCols = [...document.querySelectorAll<HTMLUListElement>("[data-filtered-col]")];
   const playgroundHome = document.querySelector<HTMLUListElement>("#playground-links");
 
-  if (filterBar && allView && filteredView && filteredList) {
-    const columns = [...document.querySelectorAll<HTMLUListElement>(".works-flow__col")];
+  if (filterBar && allView && filteredView && filteredCols.length > 0) {
+    const columns = [...allView.querySelectorAll<HTMLUListElement>(".works-flow__col")];
     const homeColumns = columns.map((col) => [...col.children] as HTMLElement[]);
     const homePlayground = playgroundHome ? ([...playgroundHome.children] as HTMLElement[]) : [];
     const works = [...allView.querySelectorAll<HTMLElement>(".work-item")];
@@ -177,17 +180,19 @@ const postDate = (date: Date) => date.toISOString().slice(0, 10);
       if (category === "all") {
         allView.hidden = false;
         filteredView.hidden = true;
-        filteredList.replaceChildren();
+        filteredCols.forEach((col) => col.replaceChildren());
       } else {
         allView.hidden = true;
         filteredView.hidden = false;
-        filteredList.replaceChildren();
+        filteredCols.forEach((col) => col.replaceChildren());
+
+        // Same two independent columns as the "all" view (left/right alternate).
+        const matched: HTMLElement[] = [];
         for (const item of works) {
-          if ((item.dataset.categories ?? "").split(" ").includes(category)) filteredList.appendChild(item);
+          if ((item.dataset.categories ?? "").split(" ").includes(category)) matched.push(item);
         }
-        if (category === "playground") {
-          for (const item of homePlayground) filteredList.appendChild(item);
-        }
+        if (category === "playground") matched.push(...homePlayground);
+        matched.forEach((item, index) => filteredCols[index % filteredCols.length].appendChild(item));
       }
 
       if (updateHash) {
@@ -281,9 +286,6 @@ const postDate = (date: Date) => date.toISOString().slice(0, 10);
     opacity: 1;
   }
 
-  .works-filtered__list {
-    margin: 0;
-  }
 
   .playground-links {
     list-style: none;
