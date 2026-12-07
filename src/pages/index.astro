@@ -66,7 +66,10 @@ const postDate = (date: Date) => date.toISOString().slice(0, 10);
     <nav class="works-filter" aria-label="Categories">
       <button type="button" class="works-filter__btn is-active" data-filter="all" aria-pressed="true">all</button>
       {categories.map((name) => (
-        <button type="button" class="works-filter__btn" data-filter={asciiSlug(name)} aria-pressed="false">{name}</button>
+        <Fragment>
+          <span class="works-filter__sep" aria-hidden="true">|</span>
+          <button type="button" class="works-filter__btn" data-filter={asciiSlug(name)} aria-pressed="false">{name}</button>
+        </Fragment>
       ))}
     </nav>
 
@@ -240,7 +243,8 @@ const postDate = (date: Date) => date.toISOString().slice(0, 10);
   .works-filter {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px 18px;
+    align-items: baseline;
+    gap: 6px 8px;
     margin: 16px 0 10px;
     font-family: var(--font-latin);
     font-size: 12px;
@@ -254,10 +258,17 @@ const postDate = (date: Date) => date.toISOString().slice(0, 10);
     background: transparent;
     color: var(--text);
     font: inherit;
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.04em;
     opacity: 0.45;
     cursor: pointer;
     pointer-events: auto;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  .works-filter__sep {
+    opacity: 0.3;
+    user-select: none;
   }
 
   .works-filter__btn:hover {
