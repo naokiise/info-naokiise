@@ -9,6 +9,7 @@ import { getWorkId, getPostSlugs, asciiSlug } from "../lib/slug";
 import { BLOG_ENABLED } from "../lib/features";
 import WorkCard from "../components/WorkCard.astro";
 import playground from "../data/playground.json";
+import workCategoryOverrides from "../data/work-categories.json";
 import profile from "../data/profile.json";
 import { getCollection } from "astro:content";
 
@@ -37,8 +38,10 @@ const categories = [
   })),
   { label: "Playground", value: "playground" },
 ];
+const categoryOverrides = workCategoryOverrides as Record<string, string>;
 const workCategories = (work: WorkRow & { section?: string }): string[] => {
-  const list = [asciiSlug(sectionLabel(work.section ?? ""))];
+  const override = categoryOverrides[getWorkId(work)];
+  const list = [override ?? asciiSlug(sectionLabel(work.section ?? ""))];
   if (playgroundWorkIds.has(getWorkId(work))) list.push("playground");
   return list;
 };
