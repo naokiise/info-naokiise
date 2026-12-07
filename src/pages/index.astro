@@ -27,7 +27,7 @@ const columns = [sortedWorks.filter((_, i) => i % 2 === 0), sortedWorks.filter((
 // Categories: the works' sections + "Playground" (sonitype and the external demos).
 const playgroundWorkIds = new Set(playground.works);
 const SECTION_ORDER = ["Interface Design", "Graphic Design", "Experiments"];
-const SECTION_LABELS: Record<string, string> = { "Interface Design": "Interface" };
+const SECTION_LABELS: Record<string, string> = { "Interface Design": "Interface", "Graphic Design": "Graphic" };
 const sectionLabel = (section: string) => SECTION_LABELS[section] ?? section;
 const sections = [...new Set(sortedWorks.map((work) => work.section).filter(Boolean))] as string[];
 const categories = [
