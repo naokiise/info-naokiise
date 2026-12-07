@@ -27,10 +27,18 @@ const columns = [sortedWorks.filter((_, i) => i % 2 === 0), sortedWorks.filter((
 // Categories: the works' sections + "Playground" (sonitype and the external demos).
 const playgroundWorkIds = new Set(playground.works);
 const SECTION_ORDER = ["Interface Design", "Graphic Design", "Experiments"];
+const SECTION_LABELS: Record<string, string> = { "Interface Design": "Interface" };
+const sectionLabel = (section: string) => SECTION_LABELS[section] ?? section;
 const sections = [...new Set(sortedWorks.map((work) => work.section).filter(Boolean))] as string[];
-const categories = [...SECTION_ORDER.filter((section) => sections.includes(section)), "Playground"];
+const categories = [
+  ...SECTION_ORDER.filter((section) => sections.includes(section)).map((section) => ({
+    label: sectionLabel(section),
+    value: asciiSlug(sectionLabel(section)),
+  })),
+  { label: "Playground", value: "playground" },
+];
 const workCategories = (work: WorkRow & { section?: string }): string[] => {
-  const list = [asciiSlug(work.section ?? "")];
+  const list = [asciiSlug(sectionLabel(work.section ?? ""))];
   if (playgroundWorkIds.has(getWorkId(work))) list.push("playground");
   return list;
 };
@@ -65,10 +73,10 @@ const postDate = (date: Date) => date.toISOString().slice(0, 10);
   <main class="content">
     <nav class="works-filter" aria-label="Categories">
       <button type="button" class="works-filter__btn is-active" data-filter="all" aria-pressed="true">all</button>
-      {categories.map((name) => (
+      {categories.map((category) => (
         <Fragment>
           <span class="works-filter__sep" aria-hidden="true">|</span>
-          <button type="button" class="works-filter__btn" data-filter={asciiSlug(name)} aria-pressed="false">{name}</button>
+          <button type="button" class="works-filter__btn" data-filter={category.value} aria-pressed="false">{category.label}</button>
         </Fragment>
       ))}
     </nav>
