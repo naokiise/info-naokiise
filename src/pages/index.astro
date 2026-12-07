@@ -28,20 +28,24 @@ const columns = [sortedWorks.filter((_, i) => i % 2 === 0), sortedWorks.filter((
 // Categories: the works' sections + "Playground" (sonitype and the external demos).
 const playgroundWorkIds = new Set(playground.works);
 const SECTION_ORDER = ["Interface Design", "Graphic Design", "Experiments"];
-const SECTION_LABELS: Record<string, string> = { "Interface Design": "Interface", "Graphic Design": "Graphic" };
-const sectionLabel = (section: string) => SECTION_LABELS[section] ?? section;
+const SECTION_META: Record<string, { label: string; value: string }> = {
+  "Interface Design": { label: "Interface", value: "interface" },
+  "Graphic Design": { label: "Graphic, Motion", value: "graphic" },
+};
+const sectionMeta = (section: string) => SECTION_META[section] ?? { label: section, value: asciiSlug(section) };
 const sections = [...new Set(sortedWorks.map((work) => work.section).filter(Boolean))] as string[];
 const categories = [
-  ...SECTION_ORDER.filter((section) => sections.includes(section)).map((section) => ({
-    label: sectionLabel(section),
-    value: asciiSlug(sectionLabel(section)),
-  })),
+  ...SECTION_ORDER.filter((section) => sections.includes(section)).map((section) => {
+    const meta = sectionMeta(section);
+    return { label: meta.label, value: meta.value };
+  }),
   { label: "Playground", value: "playground" },
 ];
 const categoryOverrides = workCategoryOverrides as Record<string, string>;
 const workCategories = (work: WorkRow & { section?: string }): string[] => {
   const override = categoryOverrides[getWorkId(work)];
-  const list = [override ?? asciiSlug(sectionLabel(work.section ?? ""))];
+  const meta = sectionMeta(work.section ?? "");
+  const list = [override ?? meta.value];
   if (playgroundWorkIds.has(getWorkId(work))) list.push("playground");
   return list;
 };
