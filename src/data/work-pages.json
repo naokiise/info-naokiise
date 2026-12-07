@@ -18,10 +18,10 @@
   },
   {
    "type": "p",
-   "html": "タイポグラフィと音の実験として、キーボードで音を奏でるデジタル楽器をつくりました。"
+   "html": "タイピング姿を「ピアノを弾いているようだ」と言われた事をきっかけに、入力テキストがリアルタイムで音声化する共感覚的なwebソフトウェア「sonitype」を制作しました。アルファベット各文字にサウンドが割り当てられ、タイピングを通して音楽を演奏すると同時に呼応したタイポグラフィが生成されます。日常の動作からサウンドとタイポグラフィが立ち現れる体験を目指した、実験的な試みです。"
   }
  ],
- "2025-常設展示-aiと語る宇宙-日本科学未来館-miraikan-pondering-the-universe-with-ai-the-national-museum-of-emerging-science-and-innovation": [
+ "2025-miraikan": [
   {
    "type": "image",
    "src": "images/works/notion-769cee4237cefde7.svg",
@@ -51,7 +51,7 @@
    "html": "link: <a href=\"https://qosmo.jp/r-and-d/pondering-the-universe-with-ai\" target=\"_blank\" rel=\"noopener noreferrer\">https://qosmo.jp/r-and-d/pondering-the-universe-with-ai</a>"
   }
  ],
- "2024-roland-future-design-lab-tone-explorer-technology-preview": [
+ "2024-roland": [
   {
    "type": "image",
    "src": "images/works/notion-656e65246ae2f5ba.png",
@@ -72,7 +72,7 @@
    "html": "ローランド株式会社のAIを用いた太陽系や星座からヒントを得たAI楽器ソフト「Tone explorer Technology Preview」のインターフェイスデザインを担当しました。"
   }
  ],
- "2014-田村友一郎-y市の穴巡り": [
+ "2014-y": [
   {
    "type": "image",
    "src": "images/works/notion-56df14abecc4319d.jpg",
@@ -93,7 +93,7 @@
    "html": "山口情報芸術センター［YCAM］で開催された、現代美術家 田村友一郎さんによるインスタレーション「Y市の穴巡り」のタイポグラフィ空間構成をお手伝いしました。"
   }
  ],
- "2011-seiko-mikami-desire-of-codes-ntt-intercommunication-center": [
+ "2011-seiko-mikami-doc": [
   {
    "type": "image",
    "src": "images/works/notion-f1770a9825d79a01.png",
@@ -149,7 +149,7 @@
    "html": "<a href=\"https://wired.jp/article/sz-series-nao-tokui-a-continuation-of-computational-creativity-and-beyond-2/\" target=\"_blank\" rel=\"noopener noreferrer\">https://wired.jp/article/sz-series-nao-tokui-a-continuation-of-computational-creativity-and-beyond-2/</a>"
   }
  ],
- "2023-アイデア-404号-aiとの共創-ヴィジュアル表現に見る生成と創造-idea-magazine-no-404-co-creation-between-ai-and-us-generation-and-creation-in-visual-expression": [
+ "2023-idea-404": [
   {
    "type": "image",
    "src": "images/works/notion-0148a46ee9e188ab.png",
