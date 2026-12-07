@@ -3,11 +3,13 @@
   "links": [
     {
       "title": "sonitype (app)",
-      "href": "https://naokiise.com/sntyp/"
+      "href": "https://naokiise.com/sntyp/",
+      "image": "images/playground/sntyp.png"
     },
     {
       "title": "chaoscillator (app)",
-      "href": "https://naokiise.com/chaoscillator/"
+      "href": "https://naokiise.com/chaoscillator/",
+      "image": "images/playground/chaoscillator.png"
     }
   ]
 }
