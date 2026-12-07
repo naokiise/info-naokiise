@@ -6,7 +6,7 @@ interface Props {
 
 const {
   title = "Naoki Ise",
-  description = "Naoki Ise",
+  description = "Naoki Ise — selected works, exhibitions and publications.",
 } = Astro.props;
 ---
 
@@ -21,6 +21,7 @@ const {
     <meta name="description" content={description} />
     <meta name="robots" content="index, follow" />
     <meta property="og:description" content={description} />
+    <meta property="og:title" content={title} />
     <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site).href} />
     <meta property="og:site_name" content="Naoki Ise" />
     <meta property="og:type" content="website" />

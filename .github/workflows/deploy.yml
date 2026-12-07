@@ -58,7 +58,7 @@ jobs:
             exit 0
           fi
           git clone --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/naokiise/naokiise.github.io.git" site
-          rm -rf site/index.html site/_astro site/work site/timeline site/blog site/info site/images
+          rm -rf site/index.html site/_astro site/work site/timeline site/blog site/info site/images site/_og
           cp -r dist-info/. site/
           mkdir -p site/info
           printf '%s\n' '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=/"><link rel="canonical" href="https://naokiise.com/"><a href="/">naokiise.com</a>' > site/info/index.html

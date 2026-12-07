@@ -5,6 +5,7 @@ import Header2D from "../../components/Header2D.astro";
 import { getCollection, render } from "astro:content";
 import { getPostSlugs } from "../../lib/slug";
 import { BLOG_ENABLED } from "../../lib/features";
+import { excerptFromMarkdown } from "../../lib/description";
 
 export async function getStaticPaths() {
   if (!BLOG_ENABLED) return [];
@@ -20,9 +21,13 @@ const { post } = Astro.props;
 const { Content } = await render(post);
 const base = import.meta.env.BASE_URL;
 const iso = (date: Date) => date.toISOString().slice(0, 10);
+const description =
+  post.data.description ||
+  excerptFromMarkdown((post as { body?: string }).body ?? "", 150) ||
+  undefined;
 ---
 
-<Layout title={`${post.data.title} — Naoki Ise`} description={post.data.description}>
+<Layout title={`${post.data.title} — Naoki Ise`} description={description}>
   <Navbar back backHref={`${base}blog/`} />
   <Header2D />
   <main class="content">

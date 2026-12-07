@@ -19,7 +19,7 @@ try {
 
   // Publish at the site root (https://naokiise.com/).
   // Replace only what the build owns; keep CNAME, c/, and other files.
-  for (const name of ["index.html", "_astro", "work", "timeline", "blog", "images"]) {
+  for (const name of ["index.html", "_astro", "work", "timeline", "blog", "images", "_og"]) {
     const p = join(workDir, name);
     if (existsSync(p)) rmSync(p, { recursive: true, force: true });
   }

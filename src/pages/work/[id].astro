@@ -6,6 +6,7 @@ import { frontmatter } from "../../data/works.md";
 import type { WorkRow } from "../../lib/types";
 import { compositeFontHtml } from "../../lib/typography";
 import { getWorkId, legacyWorkId } from "../../lib/slug";
+import { excerptFromHtml } from "../../lib/description";
 import pagesData from "../../data/work-pages.json";
 
 type Block = { type: string; html?: string; src?: string; caption?: string; id?: string; url?: string };
@@ -30,6 +31,14 @@ const blocks: Block[] =
   (pagesData as Record<string, Block[]>)[getWorkId(work)] ??
   (pagesData as Record<string, Block[]>)[legacyWorkId(work)] ??
   [];
+const section = (work as { section?: string }).section;
+// Prefer the first paragraph of the work page, then section/year as meta description.
+const description =
+  excerptFromHtml(
+    blocks.find((b) => (b.type === "p" || b.type === "li" || b.type === "quote") && b.html)?.html ?? "",
+  ) ||
+  [section, work.year].filter(Boolean).join(" · ") ||
+  undefined;
 const base = import.meta.env.BASE_URL;
 
 // Helper function to get hostname from URL
@@ -42,7 +51,7 @@ function getHostname(url: string): string {
 }
 ---
 
-<Layout title={work.title}>
+<Layout title={work.title} description={description}>
   <Navbar back />
   <Header2D />
   <main class="content">
