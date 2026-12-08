@@ -18,7 +18,7 @@
   },
   {
    "type": "p",
-   "html": "タイピング姿を「ピアノを弾いているようだ」と言われた事をきっかけに、入力テキストがリアルタイムで音声化する共感覚的なwebソフトウェア「sonitype」を制作しました。アルファベット各文字にサウンドが割り当てられ、タイピングを通して音楽を演奏すると同時に呼応したタイポグラフィが生成されます。日常の動作からサウンドとタイポグラフィが立ち現れる体験を目指した、実験的な試みです。"
+   "html": "タイピング姿を「ピアノを弾いているようだ」と言われた事をきっかけに、入力テキストがリアルタイムで音声化する共感覚的なwebソフトウェア「sonitype」を制作しました。アルファベット各文字にサウンドが割り当てられ、タイピングを通して音楽を演奏すると同時に呼応したタイポグラフィが生成されます。日常の動作からサウンドとタイポグラフィが立ち現れる体験を目指した、実験的な試みです。アジアデジタルアート大賞インタラクティブアート部門入賞作品。"
   }
  ],
  "2025-miraikan": [
@@ -69,7 +69,7 @@
   },
   {
    "type": "p",
-   "html": "ローランド株式会社のAIを用いた太陽系や星座からヒントを得たAI楽器ソフト「Tone explorer Technology Preview」のインターフェイスデザインを担当しました。"
+   "html": "ローランド株式会社の太陽系や星座からヒントを得たAI楽器ソフト「Tone explorer Technology Preview」のインターフェイスデザインを担当しました。"
   }
  ],
  "2014-y": [
@@ -138,11 +138,11 @@
   },
   {
    "type": "p",
-   "html": "WIRED Web版、徳井直生の『続・創るためのAI』のための挿絵を生成AIと立体タイポグラフィ素材をコラージュしました。"
+   "html": "WIRED Web版、徳井直生さんの『続・創るためのAI』のための挿絵を担当しました。生成AIと立体タイポグラフィ素材をコラージュし構成しています。"
   },
   {
    "type": "p",
-   "html": "links:"
+   "html": "links:<br><a href=\"https://wired.jp/article/sz-series-nao-tokui-a-continuation-of-computational-creativity-and-beyond-1/\" target=\"_blank\" rel=\"noopener noreferrer\">https://wired.jp/article/sz-series-nao-tokui-a-continuation-of-computational-creativity-and-beyond-1/</a>"
   },
   {
    "type": "p",
@@ -157,7 +157,7 @@
   },
   {
    "type": "p",
-   "html": "誠文堂新光社『アイデア 404号 AIとの共創 ヴィジュアル表現に見る生成と創造』にて監修と表紙作品を担当しました。"
+   "html": "誠文堂新光社『アイデア 404号 AIとの共創 ヴィジュアル表現に見る生成と創造』にて監修と表紙作品を担当しました。表紙はVibe codingという言葉がまだなかった頃に、AIによるコード生成によるコラージュ作品となります。"
   },
   {
    "type": "p",
@@ -181,7 +181,7 @@
   },
   {
    "type": "p",
-   "html": "現代美術家ムン・キョンウォンによる山口情報芸術センター［YCAM］でのインスタレーション「プロミス・パーク」の冊子をデザインしました。"
+   "html": "現代美術家ムン・キョンウォンによる山口情報芸術センター［YCAM］でのインスタレーション「プロミス・パーク」の展覧会グラフィック、冊子をデザインしました。"
   }
  ],
  "2017-vanishing-mesh": [
@@ -204,6 +204,14 @@
    "type": "image",
    "src": "images/works/notion-81963f18c2c6b50e.jpeg",
    "caption": ""
+  },
+  {
+   "type": "p",
+   "html": "山口情報芸術センター［YCAM］にて、サイン・ウェーブ・オーケストラと、菅野創＋やんツーの2組のアーティストによる新作インスタレーション展「バニシング・メッシュ」のグラフィックを制作しました。"
+  },
+  {
+   "type": "p",
+   "html": "link:<br><a href=\"https://www.ycam.jp/events/2017/vanishing-mesh/\" target=\"_blank\" rel=\"noopener noreferrer\">https://www.ycam.jp/events/2017/vanishing-mesh/</a>"
   }
  ],
  "2020-neural-beatbox": [
@@ -211,6 +219,18 @@
    "type": "image",
    "src": "images/works/notion-7204e3383dbf5984.webp",
    "caption": ""
+  },
+  {
+   "type": "link",
+   "url": "https://vimeo.com/483985580"
+  },
+  {
+   "type": "p",
+   "html": "AIが刻むビート生成Webアプリケーション「Neural Beatbox」のインターフェイスデザインを担当しました。"
+  },
+  {
+   "type": "p",
+   "html": "link:<br><a href=\"https://neuralbeatbox.net/\" target=\"_blank\" rel=\"noopener noreferrer\">https://neuralbeatbox.net/</a>"
   }
  ],
  "2022-neucraft": [
@@ -222,6 +242,10 @@
   {
    "type": "p",
    "html": "伊藤忠テクノソリューションズ株式会社（CTC）、朝日焼、QosmoとのAI＋陶芸プロジェクト「NeuCraft（ニュークラフト）」のモーションアイデンティティを制作しました。"
+  },
+  {
+   "type": "p",
+   "html": "link:<br><a href=\"https://neucraft.ai/\" target=\"_blank\" rel=\"noopener noreferrer\">https://neucraft.ai/</a>"
   }
  ]
 }

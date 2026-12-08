@@ -28,7 +28,7 @@ works:
     image: "images/works/notion-56df14abecc4319d.jpg"
   - section: "Graphic Design"
     year: "2014"
-    title: "Moon Kyungwon, Promise Park"
+    title: "Moon Kyungwon, Promise Park Project [Research Showcase]"
     image: "images/works/notion-c863ae1ef1be8ec5.jpg"
   - section: "Graphic Design"
     year: "2011"
