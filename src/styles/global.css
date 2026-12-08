@@ -146,7 +146,7 @@ a {
 }
 
 .navbar__back {
-  font-size: 14px;
+  font-size: 12px; /* same as the theme toggle (light / dark) */
   color: var(--text);
   text-decoration: none;
   pointer-events: auto;
