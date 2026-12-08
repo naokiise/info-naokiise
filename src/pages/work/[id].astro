@@ -180,8 +180,14 @@ function getHostname(url: string): string {
   }
 
   .work-detail__year {
+    /* Same typography as the timeline year headings (12px Inter, tabular lining figures). */
+    font-family: var(--font-year);
     font-size: 12px;
     font-weight: 400;
+    font-feature-settings: var(--font-year-features);
+    font-variant-numeric: tabular-nums lining-nums;
+    font-variant-east-asian: normal;
+    letter-spacing: 0;
     color: var(--text);
     margin-bottom: 16px;
   }
@@ -303,10 +309,6 @@ function getHostname(url: string): string {
 
   @media (max-width: 768px) {
     .work-detail__back {
-      font-size: 11px;
-    }
-
-    .work-detail__year {
       font-size: 11px;
     }
 
