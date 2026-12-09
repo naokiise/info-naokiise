@@ -2,7 +2,7 @@
 works:
   - section: "Interface Design"
     year: "2025"
-    title: "常設展示：AIと語る宇宙  日本科学未来館 (Miraikan) Pondering the Universe with AI,  The National Museum of Emerging Science and Innovation"
+    title: "常設展示：AIと語る宇宙  Miraikan: The National Museum of Emerging Science and Innovation"
     venue: "日本科学未来館"
     image: "images/works/notion-769cee4237cefde7.svg"
   - section: "Interface Design"
@@ -44,7 +44,7 @@ works:
     image: "images/works/notion-c145d771bcc044a3.png"
   - section: "Experiments"
     year: "2023"
-    title: "アイデア 404号 AIとの共創 ヴィジュアル表現に見る生成と創造｜Idea Magazine no. 404 Co-creation between AI and US Generation and Creation in Visual Expression"
+    title: "アイデア 404号 AIとの共創 ヴィジュアル表現に見る生成と創造"
     image: "images/works/notion-0148a46ee9e188ab.png"
   - section: "Experiments"
     year: "2015"
