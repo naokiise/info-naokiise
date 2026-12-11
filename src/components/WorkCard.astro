@@ -3,6 +3,7 @@ import { compositeFontHtml } from "../lib/typography";
 import { getWorkId } from "../lib/slug";
 import type { WorkRow } from "../lib/types";
 import workLinks from "../data/work-links.json";
+import linkLabels from "../data/work-link-labels.json";
 
 interface Props {
   work: WorkRow & { section?: string };
@@ -13,6 +14,7 @@ interface Props {
 const { work, href, categories } = Astro.props;
 const workId = getWorkId(work);
 const app = (workLinks as Record<string, { label: string; href: string }>)[workId];
+const linkLabel = (linkLabels as Record<string, string>)[workId];
 
 function getHostname(url: string): string {
   try {
@@ -45,7 +47,7 @@ function getHostname(url: string): string {
     {work.link && (
       <p class="work-item__meta">
         <a href={work.link} target="_blank" rel="noopener noreferrer" class="work-item__link">
-          {getHostname(work.link)}
+          {linkLabel ? `${linkLabel}↗` : getHostname(work.link)}
         </a>
       </p>
     )}

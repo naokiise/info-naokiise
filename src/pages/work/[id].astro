@@ -8,6 +8,7 @@ import { compositeFontHtml } from "../../lib/typography";
 import { getWorkId, legacyWorkId } from "../../lib/slug";
 import { excerptFromHtml } from "../../lib/description";
 import workLinks from "../../data/work-links.json";
+import linkLabels from "../../data/work-link-labels.json";
 import pagesData from "../../data/work-pages.json";
 
 type Block = { type: string; html?: string; src?: string; caption?: string; id?: string; url?: string };
@@ -35,6 +36,7 @@ const blocks: Block[] =
 const section = (work as { section?: string }).section;
 // Prefer the first paragraph of the work page, then section/year as meta description.
 const app = (workLinks as Record<string, { label: string; href: string }>)[getWorkId(work)];
+const linkLabel = (linkLabels as Record<string, string>)[getWorkId(work)];
 // Skip paragraphs that are just a link (e.g. "Launch the app in a new window").
 const descriptionBlock = blocks.find(
   (b) =>
@@ -78,7 +80,9 @@ function getHostname(url: string): string {
         {work.publisher && <p class="work-detail__meta" set:html={compositeFontHtml(work.publisher)} />}
         {work.link && (
           <p class="work-detail__meta">
-            <a href={work.link} target="_blank" rel="noopener noreferrer" class="work-detail__link">{getHostname(work.link)}</a>
+            <a href={work.link} target="_blank" rel="noopener noreferrer" class="work-detail__link">
+            {linkLabel ? `${linkLabel}↗` : getHostname(work.link)}
+          </a>
           </p>
         )}
       </header>
