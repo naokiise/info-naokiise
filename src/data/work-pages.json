@@ -1,4 +1,19 @@
 {
+ "2026-chaoscillator": [
+  {
+   "type": "image",
+   "src": "images/works/notion-9a493a1daed4f055.png",
+   "caption": "chaoscillator"
+  },
+  {
+   "type": "p",
+   "html": "<a href=\"https://naokiise.com/chaoscillator/\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>Launch the app in a new window</strong></a>"
+  },
+  {
+   "type": "p",
+   "html": "複数のカオス・アトラクター（Lorenz / Aizawa / Thomas など）を音と映像で探索できる、Webブラウザで動くジェネラティブ・アプリケーション。"
+  }
+ ],
  "2015-think-things": [
   {
    "type": "image",
@@ -226,7 +241,7 @@
   },
   {
    "type": "p",
-   "html": "AIが刻むビート生成アプリケーション「Neural Beatbox」のインターフェイスデザインを担当しました。"
+   "html": "AIが刻むビート生成アプリケーション「Neural Beatbox」のインターフェイスデザインを担当しました。<br><br>typeface: "
   },
   {
    "type": "p",
