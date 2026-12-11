@@ -8,7 +8,6 @@ import { compositeFontHtml } from "../lib/typography";
 import { getWorkId, getPostSlugs, asciiSlug } from "../lib/slug";
 import { BLOG_ENABLED } from "../lib/features";
 import WorkCard from "../components/WorkCard.astro";
-import playground from "../data/playground.json";
 import workCategoryOverrides from "../data/work-categories.json";
 import profile from "../data/profile.json";
 import { getCollection } from "astro:content";
@@ -25,8 +24,7 @@ const sortedWorks = [...filteredWorks].sort((a, b) => {
 // Two independent columns (left/right alternate, newest first); each column stacks without row alignment
 const columns = [sortedWorks.filter((_, i) => i % 2 === 0), sortedWorks.filter((_, i) => i % 2 === 1)];
 
-// Categories: the works' sections + "Playground" (sonitype and the external demos).
-const playgroundWorkIds = new Set(playground.works);
+// Categories: the works' sections.
 const SECTION_ORDER = ["Interface Design", "Graphic Design", "Experiments"];
 const SECTION_META: Record<string, { label: string; value: string }> = {
   "Interface Design": { label: "Interface", value: "interface" },
@@ -34,20 +32,15 @@ const SECTION_META: Record<string, { label: string; value: string }> = {
 };
 const sectionMeta = (section: string) => SECTION_META[section] ?? { label: section, value: asciiSlug(section) };
 const sections = [...new Set(sortedWorks.map((work) => work.section).filter(Boolean))] as string[];
-const categories = [
-  ...SECTION_ORDER.filter((section) => sections.includes(section)).map((section) => {
-    const meta = sectionMeta(section);
-    return { label: meta.label, value: meta.value };
-  }),
-  { label: "Playground", value: "playground" },
-];
+const categories = SECTION_ORDER.filter((section) => sections.includes(section)).map((section) => {
+  const meta = sectionMeta(section);
+  return { label: meta.label, value: meta.value };
+});
 const categoryOverrides = workCategoryOverrides as Record<string, string>;
 const workCategories = (work: WorkRow & { section?: string }): string[] => {
   const override = categoryOverrides[getWorkId(work)];
   const meta = sectionMeta(work.section ?? "");
-  const list = [override ?? meta.value];
-  if (playgroundWorkIds.has(getWorkId(work))) list.push("playground");
-  return list;
+  return [override ?? meta.value];
 };
 
 // Helper function to get hostname from URL
@@ -111,29 +104,6 @@ const postDate = (date: Date) => date.toISOString().slice(0, 10);
       </div>
     </div>
 
-    <ul class="playground-links" id="playground-links" hidden>
-      {playground.links.map((link) => (
-        <li class="work-item work-item--playground" data-categories="playground">
-          <div class="work-item__body">
-            <a class="work-item__title-link" href={link.href} target="_blank" rel="noopener noreferrer">
-              <p class="work-item__title">
-                {link.title} <span class="work-item__arrow" aria-hidden="true">↗</span>
-              </p>
-            </a>
-            <p class="work-item__meta">{new URL(link.href).hostname}</p>
-          </div>
-          {link.image && (
-            <div class="work-item__image-container">
-              <img
-                src={import.meta.env.BASE_URL + link.image.replace(/^\//, "")}
-                alt={link.title}
-                class="work-item__image"
-              />
-            </div>
-          )}
-        </li>
-      ))}
-    </ul>
 
     {BLOG_ENABLED && latestPosts.length > 0 && (
       <section class="profile journal" aria-label="Blog">
@@ -178,19 +148,16 @@ const postDate = (date: Date) => date.toISOString().slice(0, 10);
   const allView = document.querySelector<HTMLElement>(".works-chronological");
   const filteredView = document.querySelector<HTMLElement>(".works-filtered");
   const filteredCols = [...document.querySelectorAll<HTMLUListElement>("[data-filtered-col]")];
-  const playgroundHome = document.querySelector<HTMLUListElement>("#playground-links");
 
   if (filterBar && allView && filteredView && filteredCols.length > 0) {
     const columns = [...allView.querySelectorAll<HTMLUListElement>(".works-flow__col")];
     const homeColumns = columns.map((col) => [...col.children] as HTMLElement[]);
-    const homePlayground = playgroundHome ? ([...playgroundHome.children] as HTMLElement[]) : [];
     const works = [...allView.querySelectorAll<HTMLElement>(".work-item")];
     const buttons = [...filterBar.querySelectorAll<HTMLButtonElement>("button[data-filter]")];
 
     // Put every card back to its original column before applying another filter.
     const restore = () => {
       columns.forEach((col, i) => col.replaceChildren(...homeColumns[i]));
-      if (playgroundHome) playgroundHome.replaceChildren(...homePlayground);
     };
 
     const apply = (category: string, updateHash = true) => {
@@ -215,7 +182,6 @@ const postDate = (date: Date) => date.toISOString().slice(0, 10);
         for (const item of works) {
           if ((item.dataset.categories ?? "").split(" ").includes(category)) matched.push(item);
         }
-        if (category === "playground") matched.push(...homePlayground);
         matched.forEach((item, index) => filteredCols[index % filteredCols.length].appendChild(item));
       }
 
@@ -318,15 +284,4 @@ const postDate = (date: Date) => date.toISOString().slice(0, 10);
     opacity: 1;
   }
 
-
-  .playground-links {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  .work-item__arrow {
-    display: inline-block;
-    opacity: 0.6;
-  }
 </style>

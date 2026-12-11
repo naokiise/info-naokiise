@@ -7,6 +7,7 @@ import type { WorkRow } from "../../lib/types";
 import { compositeFontHtml } from "../../lib/typography";
 import { getWorkId, legacyWorkId } from "../../lib/slug";
 import { excerptFromHtml } from "../../lib/description";
+import workLinks from "../../data/work-links.json";
 import pagesData from "../../data/work-pages.json";
 
 type Block = { type: string; html?: string; src?: string; caption?: string; id?: string; url?: string };
@@ -33,6 +34,7 @@ const blocks: Block[] =
   [];
 const section = (work as { section?: string }).section;
 // Prefer the first paragraph of the work page, then section/year as meta description.
+const app = (workLinks as Record<string, { label: string; href: string }>)[getWorkId(work)];
 const description =
   excerptFromHtml(
     blocks.find((b) => (b.type === "p" || b.type === "li" || b.type === "quote") && b.html)?.html ?? "",
@@ -58,7 +60,14 @@ function getHostname(url: string): string {
     <article class="work-detail">
       <header class="work-detail__head">
         <div class="work-detail__year font-inter" lang="en">{work.year}</div>
-        <h1 class="work-detail__title" set:html={compositeFontHtml(work.title)} />
+        <div class="work-detail__title-row">
+          <h1 class="work-detail__title" set:html={compositeFontHtml(work.title)} />
+          {app && (
+            <a class="work-detail__app-link" href={app.href} target="_blank" rel="noopener noreferrer">
+              {app.label} <span aria-hidden="true">↗</span>
+            </a>
+          )}
+        </div>
         {work.text && <p class="work-detail__meta" set:html={compositeFontHtml(work.text)} />}
         {work.venue && <p class="work-detail__meta" set:html={compositeFontHtml(work.venue)} />}
         {work.publisher && <p class="work-detail__meta" set:html={compositeFontHtml(work.publisher)} />}
@@ -206,12 +215,34 @@ function getHostname(url: string): string {
     margin: 0;
   }
 
+  .work-detail__title-row {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
   .work-detail__title {
     font-size: 16px;
     font-weight: 400;
     color: var(--text);
     margin: 0;
     line-height: 1.4;
+  }
+
+  .work-detail__app-link {
+    font-family: var(--font-latin);
+    font-size: 12px;
+    color: var(--text);
+    opacity: 0.7;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    white-space: nowrap;
+    pointer-events: auto;
+  }
+
+  .work-detail__app-link:hover {
+    opacity: 1;
   }
 
   .work-detail__meta {
@@ -318,6 +349,10 @@ function getHostname(url: string): string {
 
     .work-detail__title {
       font-size: 14px;
+    }
+
+    .work-detail__app-link {
+      font-size: 11px;
     }
 
     .work-detail__meta {

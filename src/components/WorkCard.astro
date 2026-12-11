@@ -2,6 +2,7 @@
 import { compositeFontHtml } from "../lib/typography";
 import { getWorkId } from "../lib/slug";
 import type { WorkRow } from "../lib/types";
+import workLinks from "../data/work-links.json";
 
 interface Props {
   work: WorkRow & { section?: string };
@@ -11,6 +12,7 @@ interface Props {
 
 const { work, href, categories } = Astro.props;
 const workId = getWorkId(work);
+const app = (workLinks as Record<string, { label: string; href: string }>)[workId];
 
 function getHostname(url: string): string {
   try {
@@ -27,9 +29,16 @@ function getHostname(url: string): string {
   data-categories={categories.join(" ")}
 >
   <div class="work-item__body">
-    <a class="work-item__title-link" href={href}>
-      <p class="work-item__title" set:html={compositeFontHtml(work.title)} />
-    </a>
+    <div class="work-item__title-row">
+      <a class="work-item__title-link" href={href}>
+        <p class="work-item__title" set:html={compositeFontHtml(work.title)} />
+      </a>
+      {app && (
+        <a class="work-item__app-link" href={app.href} target="_blank" rel="noopener noreferrer">
+          {app.label} <span aria-hidden="true">↗</span>
+        </a>
+      )}
+    </div>
     {work.text && <p class="work-item__meta" set:html={compositeFontHtml(work.text)} />}
     {work.venue && <p class="work-item__meta" set:html={compositeFontHtml(work.venue)} />}
     {work.publisher && <p class="work-item__meta" set:html={compositeFontHtml(work.publisher)} />}
