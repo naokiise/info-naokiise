@@ -37,7 +37,7 @@ works:
   - section: "Experiments"
     year: "2026"
     title: "chaoscillator"
-    image: "images/works/notion-9a493a1daed4f055.png"
+    image: "images/works/notion-01f866aa117c11a1.png"
     link: "https://naokiise.com/chaoscillator/"
   - section: "Experiments"
     year: "2026"

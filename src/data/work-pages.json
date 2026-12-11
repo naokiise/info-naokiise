@@ -2,8 +2,8 @@
  "2026-chaoscillator": [
   {
    "type": "image",
-   "src": "images/works/notion-9a493a1daed4f055.png",
-   "caption": "chaoscillator"
+   "src": "images/works/notion-01f866aa117c11a1.png",
+   "caption": ""
   },
   {
    "type": "p",
@@ -11,7 +11,7 @@
   },
   {
    "type": "p",
-   "html": "複数のカオス・アトラクター（Lorenz / Aizawa / Thomas など）を音と映像で探索できる、Webブラウザで動くジェネラティブ・アプリケーション。"
+   "html": "複数のカオス・アトラクター（Lorenz / Aizawa / Thomas ）を音と映像で探索できる、Webブラウザで動くオーディオヴィジュアル・アプリケーション。"
   }
  ],
  "2015-think-things": [
