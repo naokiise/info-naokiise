@@ -35,10 +35,15 @@ const blocks: Block[] =
 const section = (work as { section?: string }).section;
 // Prefer the first paragraph of the work page, then section/year as meta description.
 const app = (workLinks as Record<string, { label: string; href: string }>)[getWorkId(work)];
+// Skip paragraphs that are just a link (e.g. "Launch the app in a new window").
+const descriptionBlock = blocks.find(
+  (b) =>
+    (b.type === "p" || b.type === "li" || b.type === "quote") &&
+    b.html &&
+    !/^<a\b[\s\S]*<\/a>$/.test(b.html.trim()),
+);
 const description =
-  excerptFromHtml(
-    blocks.find((b) => (b.type === "p" || b.type === "li" || b.type === "quote") && b.html)?.html ?? "",
-  ) ||
+  excerptFromHtml(descriptionBlock?.html ?? "") ||
   [section, work.year].filter(Boolean).join(" · ") ||
   undefined;
 const base = import.meta.env.BASE_URL;
