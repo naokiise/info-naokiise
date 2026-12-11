@@ -31,16 +31,14 @@ function getHostname(url: string): string {
   data-categories={categories.join(" ")}
 >
   <div class="work-item__body">
-    <div class="work-item__title-row">
-      <a class="work-item__title-link" href={href}>
-        <p class="work-item__title" set:html={compositeFontHtml(work.title)} />
-      </a>
-      {app && (
-        <a class="work-item__app-link" href={app.href} target="_blank" rel="noopener noreferrer">
-          {app.label} <span aria-hidden="true">↗</span>
-        </a>
-      )}
-    </div>
+    <a class="work-item__title-link" href={href}>
+      <p class="work-item__title" set:html={compositeFontHtml(work.title)} />
+    </a>
+    {app && (
+      <p class="work-item__meta">
+        <a href={app.href} target="_blank" rel="noopener noreferrer" class="work-item__link">{app.label}↗</a>
+      </p>
+    )}
     {work.text && <p class="work-item__meta" set:html={compositeFontHtml(work.text)} />}
     {work.venue && <p class="work-item__meta" set:html={compositeFontHtml(work.venue)} />}
     {work.publisher && <p class="work-item__meta" set:html={compositeFontHtml(work.publisher)} />}

@@ -67,14 +67,12 @@ function getHostname(url: string): string {
     <article class="work-detail">
       <header class="work-detail__head">
         <div class="work-detail__year font-inter" lang="en">{work.year}</div>
-        <div class="work-detail__title-row">
-          <h1 class="work-detail__title" set:html={compositeFontHtml(work.title)} />
-          {app && (
-            <a class="work-detail__app-link" href={app.href} target="_blank" rel="noopener noreferrer">
-              {app.label} <span aria-hidden="true">↗</span>
-            </a>
-          )}
-        </div>
+        <h1 class="work-detail__title" set:html={compositeFontHtml(work.title)} />
+        {app && (
+          <p class="work-detail__meta">
+            <a class="work-detail__link" href={app.href} target="_blank" rel="noopener noreferrer">{app.label}↗</a>
+          </p>
+        )}
         {work.text && <p class="work-detail__meta" set:html={compositeFontHtml(work.text)} />}
         {work.venue && <p class="work-detail__meta" set:html={compositeFontHtml(work.venue)} />}
         {work.publisher && <p class="work-detail__meta" set:html={compositeFontHtml(work.publisher)} />}
@@ -224,13 +222,6 @@ function getHostname(url: string): string {
     margin: 0;
   }
 
-  .work-detail__title-row {
-    display: flex;
-    align-items: baseline;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-
   .work-detail__title {
     font-size: 16px;
     font-weight: 400;
@@ -239,20 +230,6 @@ function getHostname(url: string): string {
     line-height: 1.4;
   }
 
-  .work-detail__app-link {
-    font-family: var(--font-latin);
-    font-size: 12px;
-    color: var(--text);
-    opacity: 0.7;
-    text-decoration: underline;
-    text-underline-offset: 2px;
-    white-space: nowrap;
-    pointer-events: auto;
-  }
-
-  .work-detail__app-link:hover {
-    opacity: 1;
-  }
 
   .work-detail__meta {
     font-size: 12px;
@@ -360,9 +337,6 @@ function getHostname(url: string): string {
       font-size: 14px;
     }
 
-    .work-detail__app-link {
-      font-size: 11px;
-    }
 
     .work-detail__meta {
       font-size: 11px;
