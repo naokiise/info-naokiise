@@ -21,30 +21,16 @@ const sortedWorks = [...filteredWorks].sort((a, b) => {
   return yearB - yearA; // Descending order (newest first)
 });
 
-// Two independent columns (left/right alternate, newest first); each column stacks without row alignment
-const columns = [sortedWorks.filter((_, i) => i % 2 === 0), sortedWorks.filter((_, i) => i % 2 === 1)];
-
-// Categories: personal experiments (Playground) vs commissioned work (Commission).
+// Sections: personal experiments (Playground) and commissioned work (Commission).
 const playgroundWorkIds = new Set(playground.works);
-const categories = [
-  { label: "Playground", value: "playground" },
-  { label: "Commission", value: "commission" },
-];
-const workCategories = (work: WorkRow & { section?: string }): string[] => [
-  playgroundWorkIds.has(getWorkId(work)) ? "playground" : "commission",
-];
-
-// Helper function to get hostname from URL
-function getHostname(url: string): string {
-  try {
-    return new URL(url).hostname;
-  } catch {
-    return url;
-  }
-}
-
-// Get IDs of all works for client-side filtering
-const allWorkIds = sortedWorks.map(getWorkId);
+const groups = [
+  { label: "playground", works: sortedWorks.filter((work) => playgroundWorkIds.has(getWorkId(work))) },
+  { label: "commission", works: sortedWorks.filter((work) => !playgroundWorkIds.has(getWorkId(work))) },
+].map((group) => ({
+  ...group,
+  // Two independent columns (left/right alternate); each column stacks without row alignment
+  columns: [group.works.filter((_, i) => i % 2 === 0), group.works.filter((_, i) => i % 2 === 1)],
+}));
 
 // Latest blog posts (same ordering and URL slugs as /blog/)
 const base = import.meta.env.BASE_URL;
@@ -62,39 +48,24 @@ const postDate = (date: Date) => date.toISOString().slice(0, 10);
   <Navbar />
   <Header2D />
   <main class="content">
-    <nav class="works-filter" aria-label="Categories">
-      <button type="button" class="works-filter__btn is-active" data-filter="all" aria-pressed="true">all</button>
-      {categories.map((category) => (
-        <Fragment>
-          <span class="works-filter__sep" aria-hidden="true">|</span>
-          <button type="button" class="works-filter__btn" data-filter={category.value} aria-pressed="false">{category.label}</button>
-        </Fragment>
-      ))}
-    </nav>
-
-    <div class="works-chronological" data-work-ids={allWorkIds.join(',')}>
-      <div class="works-flow">
-        {columns.map((column) => (
-          <ul class="work-list works-flow__col">
-            {column.map((work) => (
-              <WorkCard
-                work={work}
-                href={`${import.meta.env.BASE_URL}work/${getWorkId(work)}/`}
-                categories={workCategories(work)}
-              />
-            ))}
-          </ul>
-        ))}
-      </div>
-    </div>
-
-    <div class="works-filtered" hidden>
-      <div class="works-flow">
-        <ul class="work-list works-flow__col" data-filtered-col></ul>
-        <ul class="work-list works-flow__col" data-filtered-col></ul>
-      </div>
-    </div>
-
+    {groups.map((group) => (
+      <section class="works-group" id={group.label}>
+        <h2 class="works-group__title">{group.label}</h2>
+        <div class="works-flow">
+          {group.columns.map((column) => (
+            <ul class="work-list works-flow__col">
+              {column.map((work) => (
+                <WorkCard
+                  work={work}
+                  href={`${import.meta.env.BASE_URL}work/${getWorkId(work)}/`}
+                  categories={[group.label]}
+                />
+              ))}
+            </ul>
+          ))}
+        </div>
+      </section>
+    ))}
 
     {BLOG_ENABLED && latestPosts.length > 0 && (
       <section class="profile journal" aria-label="Blog">
@@ -134,61 +105,7 @@ const postDate = (date: Date) => date.toISOString().slice(0, 10);
   </main>
 </Layout>
 
-<script>
-  const filterBar = document.querySelector<HTMLElement>(".works-filter");
-  const allView = document.querySelector<HTMLElement>(".works-chronological");
-  const filteredView = document.querySelector<HTMLElement>(".works-filtered");
-  const filteredCols = [...document.querySelectorAll<HTMLUListElement>("[data-filtered-col]")];
 
-  if (filterBar && allView && filteredView && filteredCols.length > 0) {
-    const columns = [...allView.querySelectorAll<HTMLUListElement>(".works-flow__col")];
-    const homeColumns = columns.map((col) => [...col.children] as HTMLElement[]);
-    const works = [...allView.querySelectorAll<HTMLElement>(".work-item")];
-    const buttons = [...filterBar.querySelectorAll<HTMLButtonElement>("button[data-filter]")];
-
-    // Put every card back to its original column before applying another filter.
-    const restore = () => {
-      columns.forEach((col, i) => col.replaceChildren(...homeColumns[i]));
-    };
-
-    const apply = (category: string, updateHash = true) => {
-      restore();
-      buttons.forEach((btn) => {
-        const active = btn.dataset.filter === category;
-        btn.classList.toggle("is-active", active);
-        btn.setAttribute("aria-pressed", String(active));
-      });
-
-      if (category === "all") {
-        allView.hidden = false;
-        filteredView.hidden = true;
-        filteredCols.forEach((col) => col.replaceChildren());
-      } else {
-        allView.hidden = true;
-        filteredView.hidden = false;
-        filteredCols.forEach((col) => col.replaceChildren());
-
-        // Same two independent columns as the "all" view (left/right alternate).
-        const matched: HTMLElement[] = [];
-        for (const item of works) {
-          if ((item.dataset.categories ?? "").split(" ").includes(category)) matched.push(item);
-        }
-        matched.forEach((item, index) => filteredCols[index % filteredCols.length].appendChild(item));
-      }
-
-      if (updateHash) {
-        history.replaceState(null, "", category === "all" ? location.pathname + location.search : `#${category}`);
-      }
-    };
-
-    buttons.forEach((btn) => {
-      btn.addEventListener("click", () => apply(btn.dataset.filter ?? "all"));
-    });
-
-    const initial = decodeURIComponent(location.hash.replace(/^#/, ""));
-    if (initial && buttons.some((btn) => btn.dataset.filter === initial)) apply(initial, false);
-  }
-</script>
 
 <style>
   /* Latest posts: same two-column rhythm as the Profile rows below */
@@ -225,54 +142,20 @@ const postDate = (date: Date) => date.toISOString().slice(0, 10);
     text-underline-offset: 2px;
   }
 
-  /* Category filter (top page) */
-  .works-filter {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 6px 8px;
+  /* Works sections (playground / commission) */
+  .works-group {
+    margin: 0 0 40px;
+  }
+
+  .works-group__title {
     margin: 16px 0 10px;
     font-family: var(--font-latin);
     font-size: 12px;
-    line-height: 1.4;
-  }
-
-  @media (max-width: 768px) {
-    .works-filter {
-      justify-content: flex-start;
-    }
-  }
-
-  .works-filter__btn {
-    appearance: none;
-    border: 0;
-    padding: 0;
-    background: transparent;
-    color: var(--text);
-    font: inherit;
+    font-weight: 400;
     font-variant-caps: all-small-caps;
     text-transform: lowercase;
     letter-spacing: 0.04em;
-    opacity: 0.45;
-    cursor: pointer;
-    pointer-events: auto;
-    -webkit-tap-highlight-color: transparent;
+    color: var(--text);
+    opacity: 0.6;
   }
-
-  .works-filter__sep {
-    opacity: 0.3;
-    user-select: none;
-  }
-
-  .works-filter__btn:hover {
-    opacity: 0.8;
-    text-decoration: underline;
-    text-underline-offset: 2px;
-  }
-
-  .works-filter__btn.is-active {
-    opacity: 1;
-  }
-
 </style>
