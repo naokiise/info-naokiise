@@ -160,6 +160,8 @@ const postDate = (date: Date) => date.toISOString().slice(0, 10);
      It is not a link: no hover underline / link cursor. */
   .work-item--label {
     cursor: default;
+    /* No image column: the text spans the whole block so alignment uses the cell edge. */
+    grid-template-columns: 1fr;
   }
 
   .work-item--label .work-item__title {
@@ -168,6 +170,11 @@ const postDate = (date: Date) => date.toISOString().slice(0, 10);
 
   .work-item--label:hover .work-item__title {
     text-decoration: none;
+  }
+
+  /* "playground" sits on the right edge of its cell. */
+  #playground .work-item__title {
+    text-align: right;
   }
 
   @media (max-width: 768px) {
