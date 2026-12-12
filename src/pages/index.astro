@@ -23,14 +23,17 @@ const sortedWorks = [...filteredWorks].sort((a, b) => {
 
 // Sections: personal experiments (Playground) and commissioned work (Commission).
 const playgroundWorkIds = new Set(playground.works);
-const groups = [
-  { label: "playground", works: sortedWorks.filter((work) => playgroundWorkIds.has(getWorkId(work))) },
-  { label: "commission", works: sortedWorks.filter((work) => !playgroundWorkIds.has(getWorkId(work))) },
-].map((group) => ({
-  ...group,
-  // The label is the first block of the group, laid out exactly like a project.
-  items: [{ label: group.label }, ...group.works.map((work) => ({ work }))],
-}));
+const playgroundWorks = sortedWorks.filter((work) => playgroundWorkIds.has(getWorkId(work)));
+const commissionWorks = sortedWorks.filter((work) => !playgroundWorkIds.has(getWorkId(work)));
+
+// One continuous flow: the label is the first project-like block of each group,
+// so "commission" follows "sonitype" without leaving an empty cell or gap.
+const items = [
+  { label: "playground" },
+  ...playgroundWorks.map((work) => ({ work, category: "playground" })),
+  { label: "commission" },
+  ...commissionWorks.map((work) => ({ work, category: "commission" })),
+];
 
 // Latest blog posts (same ordering and URL slugs as /blog/)
 const base = import.meta.env.BASE_URL;
@@ -48,27 +51,23 @@ const postDate = (date: Date) => date.toISOString().slice(0, 10);
   <Navbar />
   <Header2D />
   <main class="content">
-    {groups.map((group) => (
-      <section class="works-group" id={group.label}>
-        <ul class="work-list works-grid">
-          {group.items.map((item) =>
-            "label" in item ? (
-              <li class="work-item work-item--label">
-                <div class="work-item__body">
-                  <p class="work-item__title">{item.label}</p>
-                </div>
-              </li>
-            ) : (
-              <WorkCard
-                work={item.work}
-                href={`${import.meta.env.BASE_URL}work/${getWorkId(item.work)}/`}
-                categories={[group.label]}
-              />
-            )
-          )}
-        </ul>
-      </section>
-    ))}
+    <ul class="work-list works-grid">
+      {items.map((item) =>
+        "label" in item ? (
+          <li class="work-item work-item--label" id={item.label}>
+            <div class="work-item__body">
+              <p class="work-item__title">{item.label}</p>
+            </div>
+          </li>
+        ) : (
+          <WorkCard
+            work={item.work}
+            href={`${import.meta.env.BASE_URL}work/${getWorkId(item.work)}/`}
+            categories={[item.category]}
+          />
+        )
+      )}
+    </ul>
 
     {BLOG_ENABLED && latestPosts.length > 0 && (
       <section class="profile journal" aria-label="Blog">
@@ -145,12 +144,7 @@ const postDate = (date: Date) => date.toISOString().slice(0, 10);
     text-underline-offset: 2px;
   }
 
-  /* Works sections (playground / commission) */
-  .works-group {
-    margin: 0 0 40px;
-  }
-
-  /* One grid per group: both cells in a row share the same (averaged) height. */
+  /* One continuous grid: every row's cells share the same (averaged) height. */
   .works-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
