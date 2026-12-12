@@ -162,9 +162,18 @@ const postDate = (date: Date) => date.toISOString().slice(0, 10);
     min-width: 0;
   }
 
-  /* The section label is the first project block of its group. */
+  /* The section label is the first project block of its group.
+     It is not a link: no hover underline / link cursor. */
+  .work-item--label {
+    cursor: default;
+  }
+
   .work-item--label .work-item__title {
     font-weight: 400;
+  }
+
+  .work-item--label:hover .work-item__title {
+    text-decoration: none;
   }
 
   @media (max-width: 768px) {
