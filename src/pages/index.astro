@@ -5,10 +5,10 @@ import Header2D from "../components/Header2D.astro";
 import { frontmatter } from "../data/works.md";
 import type { WorkRow } from "../lib/types";
 import { compositeFontHtml } from "../lib/typography";
-import { getWorkId, getPostSlugs, asciiSlug } from "../lib/slug";
+import { getWorkId, getPostSlugs } from "../lib/slug";
 import { BLOG_ENABLED } from "../lib/features";
 import WorkCard from "../components/WorkCard.astro";
-import workCategoryOverrides from "../data/work-categories.json";
+import playground from "../data/playground.json";
 import profile from "../data/profile.json";
 import { getCollection } from "astro:content";
 
@@ -24,24 +24,15 @@ const sortedWorks = [...filteredWorks].sort((a, b) => {
 // Two independent columns (left/right alternate, newest first); each column stacks without row alignment
 const columns = [sortedWorks.filter((_, i) => i % 2 === 0), sortedWorks.filter((_, i) => i % 2 === 1)];
 
-// Categories: the works' sections.
-const SECTION_ORDER = ["Interface Design", "Graphic Design", "Experiments"];
-const SECTION_META: Record<string, { label: string; value: string }> = {
-  "Interface Design": { label: "Interface", value: "interface" },
-  "Graphic Design": { label: "Graphic, Motion", value: "graphic" },
-};
-const sectionMeta = (section: string) => SECTION_META[section] ?? { label: section, value: asciiSlug(section) };
-const sections = [...new Set(sortedWorks.map((work) => work.section).filter(Boolean))] as string[];
-const categories = SECTION_ORDER.filter((section) => sections.includes(section)).map((section) => {
-  const meta = sectionMeta(section);
-  return { label: meta.label, value: meta.value };
-});
-const categoryOverrides = workCategoryOverrides as Record<string, string>;
-const workCategories = (work: WorkRow & { section?: string }): string[] => {
-  const override = categoryOverrides[getWorkId(work)];
-  const meta = sectionMeta(work.section ?? "");
-  return [override ?? meta.value];
-};
+// Categories: personal experiments (Playground) vs commissioned work (Commission).
+const playgroundWorkIds = new Set(playground.works);
+const categories = [
+  { label: "Playground", value: "playground" },
+  { label: "Commission", value: "commission" },
+];
+const workCategories = (work: WorkRow & { section?: string }): string[] => [
+  playgroundWorkIds.has(getWorkId(work)) ? "playground" : "commission",
+];
 
 // Helper function to get hostname from URL
 function getHostname(url: string): string {
