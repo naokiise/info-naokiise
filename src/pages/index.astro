@@ -57,8 +57,7 @@ const postDate = (date: Date) => date.toISOString().slice(0, 10);
           <li class="work-item work-item--label" id={item.label}>
             <div class="work-item__body">
               <p class="work-item__title">
-                {item.label}
-                {item.label === "playground" && <span class="work-item__arrow" aria-hidden="true">→</span>}
+                {item.label} <span class="work-item__arrow" aria-hidden="true">→</span>
               </p>
             </div>
           </li>
