@@ -50,8 +50,8 @@ const postDate = (date: Date) => date.toISOString().slice(0, 10);
   <main class="content">
     {groups.map((group) => (
       <section class="works-group" id={group.label}>
-        <h2 class="works-group__title">{group.label}</h2>
         <div class="works-flow">
+          <h2 class="works-group__title">{group.label}</h2>
           {group.columns.map((column) => (
             <ul class="work-list works-flow__col">
               {column.map((work) => (
@@ -142,13 +142,16 @@ const postDate = (date: Date) => date.toISOString().slice(0, 10);
     text-underline-offset: 2px;
   }
 
-  /* Works sections (playground / commission) */
+  /* Works sections (playground / commission): the label is one full-width row block */
   .works-group {
     margin: 0 0 40px;
   }
 
   .works-group__title {
-    margin: 16px 0 10px;
+    grid-column: 1 / -1;
+    margin: 16px 0 0;
+    padding: 8px 2px 12px;
+    border-bottom: 1px solid var(--border);
     font-family: var(--font-latin);
     font-size: 12px;
     font-weight: 400;
@@ -156,6 +159,5 @@ const postDate = (date: Date) => date.toISOString().slice(0, 10);
     text-transform: lowercase;
     letter-spacing: 0.04em;
     color: var(--text);
-    opacity: 0.6;
   }
 </style>
