@@ -26,11 +26,15 @@ const playgroundWorkIds = new Set(playground.works);
 const groups = [
   { label: "playground", works: sortedWorks.filter((work) => playgroundWorkIds.has(getWorkId(work))) },
   { label: "commission", works: sortedWorks.filter((work) => !playgroundWorkIds.has(getWorkId(work))) },
-].map((group) => ({
-  ...group,
-  // Two independent columns (left/right alternate); each column stacks without row alignment
-  columns: [group.works.filter((_, i) => i % 2 === 0), group.works.filter((_, i) => i % 2 === 1)],
-}));
+].map((group) => {
+  // The label is the first block of the group, laid out exactly like a project.
+  const items = [{ label: group.label }, ...group.works.map((work) => ({ work }))];
+  return {
+    ...group,
+    // Two independent columns (left/right alternate); each column stacks without row alignment
+    columns: [items.filter((_, i) => i % 2 === 0), items.filter((_, i) => i % 2 === 1)],
+  };
+});
 
 // Latest blog posts (same ordering and URL slugs as /blog/)
 const base = import.meta.env.BASE_URL;
@@ -51,16 +55,23 @@ const postDate = (date: Date) => date.toISOString().slice(0, 10);
     {groups.map((group) => (
       <section class="works-group" id={group.label}>
         <div class="works-flow">
-          <h2 class="works-group__title">{group.label}</h2>
           {group.columns.map((column) => (
             <ul class="work-list works-flow__col">
-              {column.map((work) => (
-                <WorkCard
-                  work={work}
-                  href={`${import.meta.env.BASE_URL}work/${getWorkId(work)}/`}
-                  categories={[group.label]}
-                />
-              ))}
+              {column.map((item) =>
+                "label" in item ? (
+                  <li class="work-item work-item--label">
+                    <div class="work-item__body">
+                      <p class="work-item__title">{item.label}</p>
+                    </div>
+                  </li>
+                ) : (
+                  <WorkCard
+                    work={item.work}
+                    href={`${import.meta.env.BASE_URL}work/${getWorkId(item.work)}/`}
+                    categories={[group.label]}
+                  />
+                )
+              )}
             </ul>
           ))}
         </div>
@@ -142,22 +153,13 @@ const postDate = (date: Date) => date.toISOString().slice(0, 10);
     text-underline-offset: 2px;
   }
 
-  /* Works sections (playground / commission): the label is one full-width row block */
+  /* Works sections (playground / commission) */
   .works-group {
     margin: 0 0 40px;
   }
 
-  .works-group__title {
-    grid-column: 1 / -1;
-    margin: 16px 0 0;
-    padding: 8px 2px 12px;
-    border-bottom: 1px solid var(--border);
-    font-family: var(--font-latin);
-    font-size: 12px;
+  /* The section label is the first project block of its group. */
+  .work-item--label .work-item__title {
     font-weight: 400;
-    font-variant-caps: all-small-caps;
-    text-transform: lowercase;
-    letter-spacing: 0.04em;
-    color: var(--text);
   }
 </style>
