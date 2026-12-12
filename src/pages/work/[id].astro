@@ -68,11 +68,6 @@ function getHostname(url: string): string {
       <header class="work-detail__head">
         <div class="work-detail__year font-inter" lang="en">{work.year}</div>
         <h1 class="work-detail__title" set:html={compositeFontHtml(work.title)} />
-        {app && (
-          <p class="work-detail__meta">
-            <a class="work-detail__link" href={app.href} target="_blank" rel="noopener noreferrer">{app.label}↗</a>
-          </p>
-        )}
         {work.text && <p class="work-detail__meta" set:html={compositeFontHtml(work.text)} />}
         {work.venue && <p class="work-detail__meta" set:html={compositeFontHtml(work.venue)} />}
         {work.publisher && <p class="work-detail__meta" set:html={compositeFontHtml(work.publisher)} />}
@@ -117,6 +112,11 @@ function getHostname(url: string): string {
           ) : (
             <p class="work-detail__p" set:html={b.html} />
           )
+        )}
+        {app && (
+          <p class="work-detail__meta work-detail__app">
+            <a class="work-detail__link" href={app.href} target="_blank" rel="noopener noreferrer">{app.label}↗</a>
+          </p>
         )}
       </div>
     </article>
@@ -236,6 +236,10 @@ function getHostname(url: string): string {
     color: var(--text);
     margin: 0;
     line-height: 1.4;
+  }
+
+  .work-detail__app {
+    margin-top: 8px;
   }
 
   .work-detail__link {
