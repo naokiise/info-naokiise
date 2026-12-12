@@ -56,7 +56,10 @@ const postDate = (date: Date) => date.toISOString().slice(0, 10);
         "label" in item ? (
           <li class="work-item work-item--label" id={item.label}>
             <div class="work-item__body">
-              <p class="work-item__title">{item.label}</p>
+              <p class="work-item__title">
+                {item.label}
+                {item.label === "playground" && <span class="work-item__arrow" aria-hidden="true">→</span>}
+              </p>
             </div>
           </li>
         ) : (
@@ -172,9 +175,14 @@ const postDate = (date: Date) => date.toISOString().slice(0, 10);
     text-decoration: none;
   }
 
-  /* commission sits on the right edge of its cell. */
+  /* playground (with an arrow) and commission sit on the right edge of their cell. */
+  #playground .work-item__title,
   #commission .work-item__title {
     text-align: right;
+  }
+
+  .work-item__arrow {
+    margin-left: 6px;
   }
 
   @media (max-width: 768px) {
