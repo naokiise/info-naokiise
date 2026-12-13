@@ -1104,6 +1104,11 @@ html:has(.works--scatter) {
 }
 
 
+/* The fixed navbar covers this area: keep at least its height so content starts below it. */
+.header-2d {
+  min-height: var(--nav-total);
+}
+
 /* Top / timeline: header menu spread evenly across the width, starting at the left */
 .navbar--menu .navbar__inner {
   display: flex;
