@@ -31,8 +31,8 @@ const commissionWorks = sortedWorks.filter((work) => !playgroundWorkIds.has(getW
 const items = [
   { label: "playground" },
   ...playgroundWorks.map((work) => ({ work, category: "playground" })),
-  { label: "commission" },
-  ...commissionWorks.map((work) => ({ work, category: "commission" })),
+  { label: "commissions" },
+  ...commissionWorks.map((work) => ({ work, category: "commissions" })),
 ];
 
 // Latest blog posts (same ordering and URL slugs as /blog/)
