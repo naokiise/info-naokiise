@@ -9,7 +9,6 @@ import { getWorkId, getPostSlugs } from "../lib/slug";
 import { BLOG_ENABLED } from "../lib/features";
 import WorkCard from "../components/WorkCard.astro";
 import playground from "../data/playground.json";
-import collaborations from "../data/collaborations.json";
 import profile from "../data/profile.json";
 import { getCollection } from "astro:content";
 
@@ -22,22 +21,16 @@ const sortedWorks = [...filteredWorks].sort((a, b) => {
   return yearB - yearA; // Descending order (newest first)
 });
 
-// Sections: personal experiments (Playground), collaborations, commissioned work (Commission).
+// Sections: personal experiments (Playground) and commissioned work (Commission).
 const playgroundWorkIds = new Set(playground.works);
-const collaborationWorkIds = new Set(collaborations.works);
 const playgroundWorks = sortedWorks.filter((work) => playgroundWorkIds.has(getWorkId(work)));
-const collaborationWorks = sortedWorks.filter((work) => collaborationWorkIds.has(getWorkId(work)));
-const commissionWorks = sortedWorks.filter(
-  (work) => !playgroundWorkIds.has(getWorkId(work)) && !collaborationWorkIds.has(getWorkId(work)),
-);
+const commissionWorks = sortedWorks.filter((work) => !playgroundWorkIds.has(getWorkId(work)));
 
 // One continuous flow: each label is the first project-like block of its group,
 // so groups follow each other without leaving an empty cell or gap.
 const items = [
   { label: "playground" },
   ...playgroundWorks.map((work) => ({ work, category: "playground" })),
-  { label: "collaborations" },
-  ...collaborationWorks.map((work) => ({ work, category: "collaborations" })),
   { label: "commission" },
   ...commissionWorks.map((work) => ({ work, category: "commission" })),
 ];
