@@ -15,13 +15,35 @@
 
   syncLabel();
 
+  function applyTheme(isDark: boolean) {
+    html.classList.remove("theme-light", "theme-dark");
+    html.classList.add(isDark ? "theme-dark" : "theme-light");
+    syncLabel();
+  }
+
+  const storedPreference = () => {
+    try {
+      return localStorage.getItem("color-preference");
+    } catch {
+      return null;
+    }
+  };
+
   btn?.addEventListener("click", () => {
     const nextDark = !html.classList.contains("theme-dark");
-    html.classList.remove("theme-light", "theme-dark");
-    html.classList.add(nextDark ? "theme-dark" : "theme-light");
+    applyTheme(nextDark);
     try {
       localStorage.setItem("color-preference", nextDark ? "dark" : "light");
     } catch {}
-    syncLabel();
   });
+
+  // While the user has no saved choice, keep following the system setting.
+  const mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  if (mq) {
+    const onChange = (event: MediaQueryListEvent) => {
+      if (!storedPreference()) applyTheme(event.matches);
+    };
+    if (mq.addEventListener) mq.addEventListener("change", onChange);
+    else if ("addListener" in mq) mq.addListener(onChange);
+  }
 </script>

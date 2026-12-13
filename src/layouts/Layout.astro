@@ -82,8 +82,13 @@ const {
         const html = document.documentElement;
         try {
           const pref = localStorage ? localStorage.getItem("color-preference") : null;
+          const systemDark = window.matchMedia
+            ? window.matchMedia("(prefers-color-scheme: dark)").matches
+            : false;
+          // Saved choice wins; otherwise follow the device's system setting.
+          const dark = pref === "dark" || (pref !== "light" && systemDark);
           html.classList.remove("theme-light", "theme-dark");
-          html.classList.add(pref === "dark" ? "theme-dark" : "theme-light");
+          html.classList.add(dark ? "theme-dark" : "theme-light");
         } catch (e) {
           html.classList.remove("theme-dark");
           html.classList.add("theme-light");
