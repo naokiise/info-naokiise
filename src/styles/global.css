@@ -7,9 +7,10 @@ html.theme-light {
     sans-serif;
   --font: var(--font-latin), var(--font-ja);
   --font-size-latin: 1em;
-  --font-size-latin-body: calc(var(--font-size-ja) * 1.1);
+  /* Same font size everywhere: Latin/Japanese spans no longer scale the body size. */
+  --font-size-latin-body: 1em;
   --font-weight-latin-body: 300;
-  --font-size-ja: 0.9em;
+  --font-size-ja: 1em;
   --font-features-ja: "palt" 1, "pkna" 1;
   --text: #000;
   --text-secondary: #000;
